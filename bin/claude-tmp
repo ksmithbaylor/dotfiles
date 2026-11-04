@@ -1,0 +1,116 @@
+#!/bin/sh
+set -eu
+
+sessions="$HOME/.local/share/claude-tmp"
+config_file="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+transcripts="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+
+usage() {
+  cat <<'EOF'
+usage: claude-tmp [-n name] [claude args...]       start a session in a new folder
+       claude-tmp ls                               list sessions, most recent first
+       claude-tmp resume <name> [claude args...]   continue a session
+EOF
+}
+
+die() {
+  echo "claude-tmp: $*" >&2
+  exit 1
+}
+
+trust() {
+  updated=$(jq --arg dir "$1" '.projects[$dir].hasTrustDialogAccepted = true' "$config_file")
+  printf '%s\n' "$updated" > "$config_file"
+}
+
+find_session() {
+  for dir in "$sessions/$1" "$sessions"/????????-??????-"$1"; do
+    if [ -d "$dir" ]; then
+      echo "$dir"
+      return
+    fi
+  done
+}
+
+session_name() {
+  id=$(basename "$1")
+  name=${id#????????-??????-}
+  echo "$name"
+}
+
+created_at() {
+  basename "$1" | sed -E 's/^(....)(..)(..)-(..)(..).*/\1-\2-\3 \4:\5/'
+}
+
+latest_transcript() {
+  ls -t "$transcripts/$(printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g')"/*.jsonl 2>/dev/null | head -n 1
+}
+
+last_activity() {
+  transcript=$(latest_transcript "$1")
+  echo "${transcript:-$1}"
+}
+
+name_from_args() {
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --) return ;;
+      -n|--name) echo "${2-}"; return ;;
+      --name=*) echo "${1#--name=}"; return ;;
+    esac
+    shift
+  done
+}
+
+folder_suffix() {
+  case $1 in
+    '') ;;
+    */*) die "names can't contain '/'" ;;
+    *)
+      [ -z "$(find_session "$1")" ] || die "session '$1' already exists"
+      echo "-$1"
+      ;;
+  esac
+}
+
+start_session() {
+  suffix=$(folder_suffix "$(name_from_args "$@")")
+
+  mkdir -p "$sessions"
+  dir="$sessions/$(date +%Y%m%d-%H%M%S)$suffix"
+  mkdir "$dir"
+  dir=$(cd "$dir" && pwd -P)
+  trust "$dir"
+  cd "$dir"
+  exec claude "$@"
+}
+
+resume_session() {
+  [ $# -gt 0 ] || die "resume needs a session name (see: claude-tmp ls)"
+  dir=$(find_session "$1")
+  [ -n "$dir" ] || die "no session named '$1'"
+  shift
+  cd "$dir"
+  exec claude --continue "$@"
+}
+
+list_sessions() {
+  printf '%-32s %-17s %s\n' NAME CREATED UPDATED
+  for dir in "$sessions"/*/; do
+    [ -d "$dir" ] || continue
+    dir=${dir%/}
+    activity=$(last_activity "$dir")
+    printf '%s\t%-32s %-17s %s\n' \
+      "$(date -r "$activity" +%s)" \
+      "$(session_name "$dir")" \
+      "$(created_at "$dir")" \
+      "$(date -r "$activity" '+%Y-%m-%d %H:%M')"
+  done | sort -rn | cut -f 2-
+}
+
+case "${1-}" in
+  ls) list_sessions ;;
+  resume) shift; resume_session "$@" ;;
+  -h|--help) usage ;;
+  *) start_session "$@" ;;
+esac
