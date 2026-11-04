@@ -12,6 +12,7 @@ source ~/.scripts/zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # (in scripts, use `cd "$(wt path <branch>)"`); this only adds the interactive
 # auto-cd wrapper.  Lives in .zshrc (not .zshenv) so the `wt` subprocess never
 # re-sources it.  No-op if `wt` isn't installed.
+export PATH="$HOME/bin:$PATH"
 command_exists wt && eval "$(wt shell-init)"
 
 if [[ $PROFILE_STARTUP = true ]]; then

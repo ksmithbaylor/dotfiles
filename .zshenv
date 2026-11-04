@@ -7,9 +7,9 @@ if [[ $PROFILE_STARTUP = true ]]; then
 fi
 
 source ~/.scripts/common/util.sh
-source ~/.scripts/common/path.sh
 source ~/.scripts/common/exports.sh
 source ~/.scripts/common/aliases.sh
+source ~/.scripts/common/path.sh
 
 if [[ -v IN_NEOVIM ]]; then
   export PATH=$HOME/.local/share/mise/shims:$PATH
