@@ -1,0 +1,4 @@
+/* The page around the preview, which github-markdown-dark.css leaves white. */
+body {
+  background-color: #0d1117;
+}
