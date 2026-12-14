@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+port_in_use() {
+  nc -z localhost "$1" >/dev/null 2>&1
+}
+
+random_free_port() {
+  while :; do
+    port=$(( 49152 + $(od -An -N2 -tu2 /dev/urandom) % 16384 ))
+    port_in_use "$port" || break
+  done
+  echo "$port"
+}
+
+exec go-grip -p "$(random_free_port)" "$@"
