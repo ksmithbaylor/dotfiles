@@ -21,8 +21,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MODEL = "gpt-6.1-sol";
-const EFFORT = "xhigh";
+const MODEL = "gpt-6.3-astra";
+const EFFORT = "high";
 
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const schemaPath = join(skillDir, "reference", "verdict-schema.json");
