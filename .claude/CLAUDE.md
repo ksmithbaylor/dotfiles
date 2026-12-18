@@ -115,3 +115,12 @@ but still aim to be concise. As a rule of thumb, you should match the density of
 comments in the surrounding code. If every other variable in a module has
 detailed comments explaining how it's used, go for it! But don't stick out like
 a sore thumb with a big comment whose content could be inferred by the reader.
+
+# Plans
+
+Every multi-step plan you or a subagent write to a file follows the
+visual-plan skill (`~/.claude/skills/visual-plan/SKILL.md`), even when I don't
+ask for a graph: a full-width dependency graph at the top, kept current as the
+plan changes. The graph is purely additive. Write every step in full detail,
+exactly as you would without it. When you brief a subagent to write a plan,
+tell it to read that skill.

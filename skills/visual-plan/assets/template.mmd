@@ -1,0 +1,26 @@
+flowchart LR
+    DEC["D1-D3<br/>decide values"]
+
+    subgraph track1["Track one (owner or system)"]
+        S11["1.1 First step"]
+        S12["1.2 Another team's<br/>step"]
+    end
+
+    subgraph track2["Track two"]
+        S21["2.1 Step that<br/>waits on 1.1"]
+        S22["2.2 Step that<br/>waits on 2.1"]
+    end
+
+    S31["3.1 Step outside<br/>any track"]
+
+    DEC --> S11
+    S11 --> S21
+    S21 --> S22
+    S12 --> S22
+
+    classDef external fill:#EBECF0,stroke:#6B778C,color:#172B4D
+    classDef now fill:#E3FCEF,stroke:#006644,color:#172B4D
+    classDef done fill:#DEEBFF,stroke:#0052CC,color:#6B778C,stroke-dasharray:4 3
+    class S12 external
+    class DEC done
+    class S11,S31 now
