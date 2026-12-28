@@ -47,6 +47,8 @@ local servers = {
 
   -- yarn global add @ignored/solidity-language-server
   'solidity_ls_nomicfoundation',
+
+  'roc',
 }
 
 vim.g.markdown_fenced_languages = {
@@ -83,6 +85,15 @@ for _, lsp in ipairs(servers) do
     params = {
       capabilities = capabilities,
       root_markers = { "deno.json", "deno.jsonc" }
+    }
+  end
+
+  if lsp == 'roc' then
+    params = {
+      capabilities = capabilities,
+      cmd = { "roc", "experimental-lsp" },
+      filetypes = { "roc" },
+      root_markers = { "main.roc", ".git" }
     }
   end
 
