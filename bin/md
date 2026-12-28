@@ -1,4 +1,5 @@
 #!/bin/sh
+
 set -eu
 
 port_in_use() {
@@ -13,4 +14,5 @@ random_free_port() {
   echo "$port"
 }
 
+# go install github.com/chrishrb/go-grip@latest
 exec go-grip -p "$(random_free_port)" "$@"
